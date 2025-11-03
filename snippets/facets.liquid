@@ -28,7 +28,7 @@
   endif
 -%}
 
-<div class="facets-container{% if filter_type == 'drawer' %} facets-container-drawer{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+<div class="page-width facets-container{% if filter_type == 'drawer' %} facets-container-drawer{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"  style="padding-top: 0;">
   {%- if filter_type == 'vertical' or filter_type == 'horizontal' -%}
     <facet-filters-form class="facets small-hide">
       <form
@@ -48,13 +48,8 @@
               class="facets__wrapper"
             {% endif %}
           >
-            {%- if filter_type == 'horizontal' and results.filters != empty -%}
-              <h2 class="facets__heading caption-large text-body" id="verticalTitle" tabindex="-1">
-                {{ 'products.facets.filter_by_label' | t }}
-              </h2>
-            {%- endif -%}
             {% comment %} Pills are right below the title for filter type vertical {% endcomment %}
-            {%- if filter_type == 'vertical' -%}
+            {% comment %} {%- if filter_type == 'vertical' -%}
               <div class="active-facets active-facets-desktop">
                 <div class="active-facets-vertical-filter">
                   {%- unless results.filters == empty -%}
@@ -105,10 +100,22 @@
                   {% endif %}
                 {%- endfor -%}
               </div>
-            {%- endif -%}
+            {%- endif -%} {% endcomment %}
 
             <script src="{{ 'show-more.js' | asset_url }}" defer="defer"></script>
             {% comment %} Filters for both horizontal and vertical filter {% endcomment %}
+            {% assign current_url = canonical_url | downcase %}
+
+            <a href="{{ collection.url }}?constraint=current"
+              class="facets__summary current facets__disclosure {% if current_url contains 'constraint=current' %}active{% endif %}">
+              Current
+            </a>
+
+            <a href="{{ collection.url }}?constraint=sold"
+              class="facets__summary facets__disclosure {% if current_url contains 'constraint=sold' %}active{% endif %}">
+              Sold
+            </a>
+
             {%- for filter in results.filters -%}
               {% liquid
                 assign total_active_values = total_active_values | plus: filter.active_values.size
@@ -332,11 +339,42 @@
                       </price-range>
                     </div>
                   </details>
+                  <details
+                    id="Details-{{ section.id }}-SortBy"
+                    class="disclosure-has-popup facets__disclosure js-filter"
+                    data-index="sort"
+                  >
+                    <summary class="facets__summary caption-large focus-inset">
+                      <span>{{ 'products.facets.sort_by_label' | t }}</span>
+                      
+                    </summary>
+
+                    <div class="facets__display sort__by">
+                      <ul class="facets__list list-unstyled" role="list">
+                        {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+                        {%- for option in collection.sort_options -%}
+                          <li class="facets__item {% if option.value == sort_by %}active{% endif %}">
+                            <label for="SortBy-{{ forloop.index }}">
+                              <input
+                                type="radio"
+                                name="sort_by"
+                                value="{{ option.value }}"
+                                id="SortBy-{{ forloop.index }}"
+                                {% if option.value == sort_by %}checked{% endif %}
+                              >
+                              <span>{{ option.name }}</span>
+                            </label>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  </details>
               {% endcase %}
             {%- endfor -%}
+
           </div>
           {% comment %} Pills after filtes on filter type horizontal {% endcomment %}
-          {%- if filter_type == 'horizontal' -%}
+          {% comment %} {%- if filter_type == 'horizontal' -%}
             <div class="active-facets active-facets-desktop">
               {%- for filter in results.filters -%}
                 {%- for value in filter.active_values -%}
@@ -370,13 +408,14 @@
                   {%- endif -%}
                 {% endif %}
               {%- endfor -%}
+              
               <facet-remove class="active-facets__button-wrapper">
                 <a href="{{ results_url }}" class="active-facets__button-remove underlined-link">
                   <span>{{ 'products.facets.clear_all' | t }}</span>
                 </a>
               </facet-remove>
             </div>
-          {%- endif -%}
+          {%- endif -%} {% endcomment %}
         {% endif %}
 
         {% if results.current_vendor or results.current_type %}
@@ -385,39 +424,8 @@
 
         {%- if filter_type == 'horizontal' -%}
           {% comment %} Sorting and product count are the last elements when filter type is horizontal {% endcomment %}
-          {%- if enable_sorting -%}
-            <div class="facet-filters sorting caption">
-              <div class="facet-filters__field">
-                <h2 class="facet-filters__label caption-large text-body">
-                  <label for="SortBy">{{ 'products.facets.sort_by_label' | t }}</label>
-                </h2>
-                <div class="select">
-                  {%- assign sort_by = results.sort_by | default: results.default_sort_by -%}
-                  <select
-                    name="sort_by"
-                    class="facet-filters__sort select__select caption-large"
-                    id="SortBy"
-                    aria-describedby="a11y-refresh-page-message"
-                  >
-                    {%- for option in results.sort_options -%}
-                      <option
-                        value="{{ option.value | escape }}"
-                        {% if option.value == sort_by %}
-                          selected="selected"
-                        {% endif %}
-                      >
-                        {{ option.name | escape }}
-                      </option>
-                    {%- endfor -%}
-                  </select>
-                  <span class="svg-wrapper">
-                    {{- 'icon-caret.svg' | inline_asset_content -}}
-                  </span>
-                </div>
-              </div>
-            </div>
-          {%- endif -%}
-          <div class="product-count light" role="status">
+
+          {% comment %} <div class="product-count light" role="status">
             <h2 class="product-count__text text-body">
               <span id="ProductCountDesktop">
                 {%- if results.results_count -%}
@@ -433,8 +441,9 @@
               </span>
             </h2>
             {%- render 'loading-spinner' -%}
-          </div>
+          </div> {% endcomment %}
         {%- endif -%}
+        
       </form>
     </facet-filters-form>
   {%- endif -%}

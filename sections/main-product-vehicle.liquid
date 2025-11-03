@@ -1,0 +1,208 @@
+{% comment %} Main product section for vehicles {% endcomment %}
+{{ 'main-product-vehicle.css' | asset_url | stylesheet_tag }}
+{{ 'vehicle-template.js' | asset_url | script_tag }}
+
+{% assign first_video = product.media | where: "media_type", "external_video" | first %}
+{% if first_video %}
+  {% assign youtube_url = 'https://www.youtube.com/embed/' | append: first_video.external_id %}
+{% endif %}
+
+
+<section class="main-product-vehicle page-width">
+
+  <!-- Top buttons -->
+  <div class="vehicle-top-buttons vehicle-buttons">
+    <a href="/collections/all?constraint=current" class="button button--tertiary">Back to inventory</a>
+    <a href="tel:1234567890" class="button button--primary">Click to call or message</a>
+  </div>
+
+  <!-- Media gallery -->
+<div class="vehicle-gallery grid-3x3">
+  {% assign media_counter = 0 %}
+
+  {% if first_video %}
+    <div class="vehicle-item video-item">
+      <div class="video-thumbnail" data-video-url="{{ youtube_url }}">
+        <img src="{{ first_video.preview_image | img_url: 'master' }}" alt="{{ first_video.alt | escape }}" class="video-thumbnail-poster">
+        <img src="{{ 'play-icon.png' | asset_url }}" alt="Play video" class="play-icon" width="48" height="48">
+      </div>
+    </div>
+    {% assign media_counter = media_counter | plus: 1 %}
+  {% endif %}
+
+  {% assign media_images = product.media | where: "media_type", "image" %}
+  {% assign media_counter = 0 %}
+
+  {% for media in media_images %}
+    {% assign media_counter = media_counter | plus: 1 %}
+    <div class="vehicle-item {% if media_counter > 8 %}hidden{% endif %}">
+      <a href="{{ media | img_url: 'master' }}" class="lightbox" data-index="{{ forloop.index0 }}">
+        <img src="{{ media | img_url: 'master' }}" alt="{{ media.alt | escape }}" class="vehicle-item-img">
+      </a>
+    </div>
+  {% endfor %}
+</div>
+
+  <!-- Gallery action buttons -->
+  <div class="vehicle-gallery-buttons vehicle-buttons">
+    {% if first_video %}
+      <button class="button watch-video" data-video-url="{{ youtube_url }}">Watch Video</button>
+    {% endif %}
+    {% if media_images.size > 8 %}
+      <button class="button show-more">Show More</button>
+    {% endif %}
+  </div>
+
+  <!-- Product title and price -->
+  <div class="vehicle-title-price">
+    <h1>
+      <span>{{ product.title }}</span>
+      <span>{{ product.price | money_without_trailing_zeros }}</span>
+    </h1>
+  </div>
+
+  <!-- Product features -->
+  <div class="vehicle-features">
+    <div class="feature">
+      <span class="feature__title">VIN</span>
+      <span>{{ product.metafields.custom.vin }}</span>
+    </div>
+    <div class="feature">
+      <span class="feature__title">Mileage</span>
+      <span>{{ product.metafields.custom.mileage }}</span>
+    </div>
+    <div class="feature">
+      <span class="feature__title">Engine</span>
+      <span>{{ product.metafields.custom.engine }}</span>
+    </div>
+    <div class="feature">
+      <span class="feature__title">Transmission</span>
+      <span>{{ product.metafields.custom.transmission }}</span>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="vehicle-action-buttons vehicle-buttons">
+    <button class="button reserve-button">Reserve with deposit</button>
+    <button class="button finance-button">Apply for financing</button>
+  </div>
+
+  <!-- Additional info blocks (from metafields) -->
+  <div class="vehicle-info-blocks">
+    {% if product.metafields.custom.vehicle_hightlights != blank %}
+      <div class="vehicle-info-block">
+        <div class="vehicle-info-block--title">The {{ product.metafields.custom.make }} {{ product.metafields.custom.model }}</div> 
+        <div class="vehicle-info-block--descr">{{ product.metafields.custom.vehicle_hightlights }}</div> 
+      </div>
+    {% endif %}
+    {% if product.metafields.custom.short_description != blank %}
+      <div class="vehicle-info-block">
+        <div class="vehicle-info-block--title">Features</div> 
+        <div class="vehicle-info-block--descr">{{ product.metafields.custom.short_description }}</div> 
+      </div>
+    {% endif %}
+    {% if product.metafields.custom.vehicle_history != blank %}
+      <div class="vehicle-info-block">
+        <div class="vehicle-info-block--title">History of the {{ product.metafields.custom.make }} {{ product.metafields.custom.model }}</div> 
+        <div class="vehicle-info-block--descr">{{ product.metafields.custom.vehicle_history }}</div> 
+      </div>
+    {% endif %}
+    <div class="vehicle-info-block">
+      <div class="vehicle-info-block--title">Recommended other vehicles</div> 
+    </div>
+  </div>
+
+  <!-- Related / recommended products -->
+  {% assign current_handle = product.handle %}
+  {% assign recommended_collection = collections['current-vehicles'] %}
+
+  {% if recommended_collection and recommended_collection.products.size > 0 %}
+    {% assign shuffled_products = recommended_collection.products | shuffle %}
+    <div class="recommended-vehicles grid-3x3">
+      {% for card_product in shuffled_products limit:3 %}
+        {% if card_product.handle != current_handle %}
+          <div class="recommended-vehicle-item card-wrapper">
+            <div class="card__information">
+              <div class="card__information-header">
+                <h3 class="card__heading h5">
+                  <a
+                    href="{{ card_product.url }}"
+                    class="full-unstyled-link"
+                    aria-labelledby="CardLink-{{ card_product.id }}"
+                  >
+                    {{ card_product.title | escape }}
+                  </a>
+                </h3>
+                {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+              </div>
+
+              <div class="card__information-content">
+                <div>
+                  {% if card_product.metafields.custom.engine != blank %}
+                    <div class="product-metafield">
+                      <img src="{{ 'engine-icon.svg' | asset_url }}" alt="Engine Icon" width="18" height="18" class="metafield-icon">
+                      <span>{{ card_product.metafields.custom.engine }}</span>
+                    </div>
+                  {% endif %}
+                  {% if card_product.metafields.custom.transmission != blank %}
+                    <div class="product-metafield">
+                      <img src="{{ 'transmission-icon.svg' | asset_url }}" alt="Transmission Icon" width="18" height="18" class="metafield-icon">
+                      <span>{{ card_product.metafields.custom.transmission }}</span>
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div>
+                  {% if card_product.metafields.custom.vin != blank %}
+                    <div class="product-metafield">
+                      <img src="{{ 'vin-icon.svg' | asset_url }}" alt="VIN Icon" width="18" height="18" class="metafield-icon">
+                      <span>{{ card_product.metafields.custom.vin }}</span>
+                    </div>
+                  {% endif %}
+                  {% if card_product.metafields.custom.mileage != blank %}
+                    <div class="product-metafield">
+                      <svg width="18" height="18" viewBox="0 0 24 24" class="metafield-icon" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                        <path d="M6 12h3l2-4 4 8h3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span>{{ card_product.metafields.custom.mileage }}</span>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <a href="{{ card_product.url }}" class="recommended-link">
+              <div class="recommended-thumb">
+                {% if card_product.featured_image %}
+                  <img src="{{ card_product.featured_image | img_url: '600x600' }}" alt="{{ card_product.title | escape }}">
+                {% else %}
+                  <div class="no-image">No image</div>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Bottom buttons -->
+  <div class="vehicle-bottom-buttons vehicle-buttons">
+    <a href="/collections/all" class="button button--tertiary">Back to inventory</a>
+    <a href="tel:1234567890" class="button button--primary">Click to call or message</a>
+  </div>
+
+</section>
+
+  <!-- Promo banner -->
+  <div class="vehicle-promo-banner">
+    <div class="container page-width">
+    <h2><span>//</span> OUR MISSION</h2>
+    <p>“As an avid fan of classics since I was a kid, I look forward to sharing my passion with the public, while also creating a family friendly environment.”</p>
+    <div class="vehicle-promo-banner-owner-wrap">
+      <div class="vehicle-promo-banner-owner">JIM BRAY, OWNER</div>
+    </div>
+    <img src="{{ 'bray.png' | asset_url }}" alt="bray" class="bray">
+  </div>
+

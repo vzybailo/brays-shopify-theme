@@ -195,7 +195,7 @@
       "settings": {
         "heading": "You may also like",
         "heading_size": "h2",
-        "columns_desktop": 4,
+        "columns_desktop": 3,
         "color_scheme": "scheme-1",
         "image_ratio": "square",
         "show_secondary_image": true,

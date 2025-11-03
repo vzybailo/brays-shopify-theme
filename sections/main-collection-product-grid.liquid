@@ -42,7 +42,7 @@
     {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
       <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
         <form class="facets-vertical-form" id="FacetSortForm">
-          <div class="facet-filters sorting caption">
+          {% comment %} <div class="facet-filters sorting caption">
             <div class="facet-filters__field">
               <h2 class="facet-filters__label caption-large text-body">
                 <label for="SortBy">{{ 'products.facets.sort_by_label' | t }}</label>
@@ -71,7 +71,7 @@
                 </span>
               </div>
             </div>
-          </div>
+          </div> {% endcomment %}
 
           <div class="product-count-vertical light" role="status">
             <h2 class="product-count__text text-body">
@@ -93,7 +93,9 @@
             </h2>
             {%- render 'loading-spinner' -%}
           </div>
+
         </form>
+
       </facet-filters-form>
     {%- endif -%}
 
@@ -116,6 +118,22 @@
           %}
         </aside>
       {%- endif -%}
+
+
+      {% comment %} Custom promo banner between filters and products {% endcomment %}
+      <div class="collection-promo-banner">
+        <h2 class="collection-promo-banner__title">classic cars for sale</h2>
+
+        <p class="collection-promo-banner__text">
+          {% assign selected_tag = collection.current_tags.first | default: 'current' %}
+          {% if selected_tag == 'sold' %}
+            {{ collection.products_count }} sold vehicles
+          {% else %}
+            {{ collection.products_count }} vehicles in inventory
+          {% endif %}
+        </p> 
+
+      </div>
 
       <div
         class="product-grid-container{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"

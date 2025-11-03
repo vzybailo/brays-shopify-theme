@@ -6,9 +6,9 @@
       "color_schemes": {
         "scheme-1": {
           "settings": {
-            "background": "#FFFFFF",
+            "background": "#002040",
             "background_gradient": "",
-            "text": "#121212",
+            "text": "#F4BD63",
             "button": "#121212",
             "button_label": "#FFFFFF",
             "secondary_button_label": "#121212",
@@ -60,14 +60,14 @@
           }
         }
       },
-      "type_header_font": "assistant_n4",
+      "type_header_font": "montserrat_n7",
       "heading_scale": 100,
-      "type_body_font": "assistant_n4",
+      "type_body_font": "montserrat_n4",
       "body_scale": 100,
       "page_width": 1200,
       "spacing_sections": 0,
-      "spacing_grid_horizontal": 8,
-      "spacing_grid_vertical": 8,
+      "spacing_grid_horizontal": 20,
+      "spacing_grid_vertical": 20,
       "buttons_border_thickness": 1,
       "buttons_border_opacity": 100,
       "buttons_radius": 0,
